@@ -44,6 +44,14 @@ export interface TrimArgs {
   char?: string
 }
 
+export interface StripPrefixArgs {
+  prefix: string
+}
+
+export interface StripSuffixArgs {
+  suffix: string
+}
+
 /* =========================
  * Built-in Filters
  * ========================= */
@@ -58,6 +66,9 @@ export interface BuiltinFilters {
   ltrim: FilterFunction<TrimArgs>
   rtrim: FilterFunction<TrimArgs>
   trim: FilterFunction<TrimArgs>
+
+  stripPrefix: FilterFunction<StripPrefixArgs>
+  stripSuffix: FilterFunction<StripSuffixArgs>
 
   replace: FilterFunction<ReplaceArgs>
   truncate: FilterFunction<TruncateArgs>
@@ -87,6 +98,9 @@ export const builtinFilters: {
   ltrim: FilterFunction<TrimArgs>
   rtrim: FilterFunction<TrimArgs>
   trim: FilterFunction<TrimArgs>
+
+  stripPrefix: FilterFunction<StripPrefixArgs>
+  stripSuffix: FilterFunction<StripSuffixArgs>
 
   replace: FilterFunction<ReplaceArgs>
   truncate: FilterFunction<TruncateArgs>
@@ -135,6 +149,16 @@ export const builtinFilters: {
     const escaped = escapeRegex(char)
     return value.replace(new RegExp(`^${escaped}+|${escaped}+$`, 'g'), '')
   },
+
+  stripPrefix: (value, args?: StripPrefixArgs) =>
+    typeof value === 'string' && args?.prefix && value.startsWith(args.prefix)
+      ? value.slice(args.prefix.length)
+      : value,
+
+  stripSuffix: (value, args?: StripSuffixArgs) =>
+    typeof value === 'string' && args?.suffix && value.endsWith(args.suffix)
+      ? value.slice(0, -args.suffix.length)
+      : value,
 
   replace: (value, args?: ReplaceArgs) =>
     typeof value === 'string' && args?.search !== undefined && args?.replace !== undefined

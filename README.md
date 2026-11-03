@@ -187,6 +187,8 @@ interpolate(
 | `ltrim`      | Trim characters from start      |
 | `rtrim`      | Trim characters from end        |
 | `trim`       | Trim characters from both sides |
+| `stripPrefix` | Remove a prefix once, only if present |
+| `stripSuffix` | Remove a suffix once, only if present |
 | `truncate`   | Shorten string                  |
 | `default`    | Fallback for `undefined`        |
 | `padStart`   | Left-pad string                 |

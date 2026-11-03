@@ -174,3 +174,20 @@ test('append ignores non-string input', () => {
     123
   )
 })
+
+test('stripPrefix removes the prefix once, only when present', () => {
+  assert.equal(builtinFilters.stripPrefix('a2_abc', {prefix: 'a2_'}), 'abc')
+  assert.equal(builtinFilters.stripPrefix('t2_abc', {prefix: 'a2_'}), 't2_abc')
+  assert.equal(builtinFilters.stripPrefix('a2_a2_x', {prefix: 'a2_'}), 'a2_x')
+  assert.equal(builtinFilters.stripPrefix('abc'), 'abc')
+  assert.equal(
+    interpolate('{{ id | stripPrefix prefix="a2_" | stripPrefix prefix="t2_" }}', {id: 't2_x'}),
+    'x'
+  )
+})
+
+test('stripSuffix removes the suffix once, only when present', () => {
+  assert.equal(builtinFilters.stripSuffix('abc_x', {suffix: '_x'}), 'abc')
+  assert.equal(builtinFilters.stripSuffix('abc', {suffix: '_x'}), 'abc')
+  assert.equal(builtinFilters.stripSuffix('abc'), 'abc')
+})
