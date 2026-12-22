@@ -1,1 +1,2 @@
-export {interpolate} from './interpolate.js'
+export {interpolate, type InterpolateOptions} from './interpolate.js'
+export type {Delimiters} from './utils.js'

@@ -1,6 +1,6 @@
 {
   "name": "@pfeiferio/string-interpolate",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Lightweight string interpolation with named placeholders and filter pipelines",
   "license": "MIT",
   "author": "Pascal Pfeifer <pascal@pfeifer.zone>",
@@ -45,11 +45,13 @@
     "test": "npm run build && node --test",
     "test:watch": "node --test --watch",
     "test:coverage": "npm run build && node --test --experimental-test-coverage",
+    "test:coverage:lcov": "npm run build && c8 --src src node --enable-source-maps --test",
     "prepublishOnly": "npm run build && npm test",
     "clean": "rm -rf dist"
   },
   "devDependencies": {
     "@types/node": "^20.17.9",
+    "c8": "^9.1.0",
     "typescript": "^5.9.3"
   }
 }

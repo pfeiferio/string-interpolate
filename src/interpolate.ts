@@ -1,11 +1,12 @@
 import {builtinFilters, type CustomFilters, type FilterFunction} from './builtinFilters.js'
 import {parseFilterArguments} from './parseFilterArguments.js'
-import {buildTree} from './utils.js'
+import {buildTemplateRegex, buildTree, defaultDelimiters, type Delimiters} from './utils.js'
 
 export interface InterpolateOptions {
   keep?: boolean
   remove?: string[]
   customFilters?: CustomFilters
+  delimiters?: Delimiters
 }
 
 class FilterArgumentStack {
@@ -77,7 +78,7 @@ const parseFilterString = (filtersStr: string, combinedFilters: Record<string, F
  * Interpolates a string by replacing template placeholders with values from a replacements object
  * and optionally applying a chain of filters.
  *
- * Placeholders use the syntax `{{ key }}` and support dot notation for nested values.
+ * Placeholders use the syntax `{{ key }}` (configurable via `delimiters`) and support dot notation for nested values.
  * Filters can be applied using a pipe syntax and receive named arguments.
  *
  * @param {string} template
@@ -102,6 +103,10 @@ const parseFilterString = (filtersStr: string, combinedFilters: Record<string, F
  * @param {CustomFilters} [options.customFilters]
  *   An optional map of custom filter functions. Custom filters override built-in filters
  *   with the same name.
+ *
+ * @param {[string, string]} [options.delimiters=['{{', '}}']]
+ *   Opening and closing delimiter of a placeholder. Both must be non-empty,
+ *   and neither may be `|`.
  *
  * @returns {string}
  *   The interpolated string with all placeholders resolved and filters applied.
@@ -150,7 +155,8 @@ export function interpolate(
   {
     keep = true,
     remove = [],
-    customFilters = {}
+    customFilters = {},
+    delimiters = defaultDelimiters
   }: InterpolateOptions = {}
 ): string {
 
@@ -160,7 +166,8 @@ export function interpolate(
     ...customFilters
   }
 
-  const templateRegex = /{{\s*([^{}|]+)\s*(\|[^{}]+)*\s*}}/ig
+  const [open, close] = delimiters
+  const templateRegex = buildTemplateRegex(delimiters)
 
   return template.replace(templateRegex, (match, placeholder, filtersStr) => {
 
@@ -215,10 +222,12 @@ export function interpolate(
       return String(value)
     }
 
+    // the regex is global: without the reset, exec resumes after the previous match
+    templateRegex.lastIndex = 0
     const innerPlaceholder = templateRegex.exec(String(value))
 
     if (innerPlaceholder) {
-      const replacement = `{{ ${
+      const replacement = `${open} ${
         [
           innerPlaceholder[1]!.trim(),
           innerPlaceholder[2]?.trim() ?? '',
@@ -226,9 +235,9 @@ export function interpolate(
         ]
           .filter(Boolean)
           .join(' ')
-      } }}`
+      } ${close}`
 
-      return String(value).replace(innerPlaceholder[0], replacement)
+      return String(value).replace(innerPlaceholder[0], () => replacement)
     }
 
     parsedFilterString ??= parseFilterString(filtersStr, combinedFilters)

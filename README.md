@@ -1,11 +1,18 @@
 # `@pfeiferio/string-interpolate`
 
+[![npm version](https://img.shields.io/npm/v/%40pfeiferio%2Fstring-interpolate.svg)](https://www.npmjs.com/package/@pfeiferio/string-interpolate)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue.svg)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
+[![codecov](https://codecov.io/gh/pfeiferio/string-interpolate/branch/main/graph/badge.svg)](https://codecov.io/gh/pfeiferio/string-interpolate)
+
 Lightweight string interpolation with named placeholders and filter pipelines.
 
 * ✅ No dependencies
 * ✅ No template engine
 * ✅ No expressions, no loops
 * ✅ Built-in and custom filters
+* ✅ Configurable delimiters
 * ✅ Safe, test-driven parser
 
 ---
@@ -48,6 +55,27 @@ interpolate(
 
 ---
 
+## Custom Delimiters
+
+The default delimiters are `{{` and `}}`. Use `delimiters` to change them:
+
+```js
+interpolate(
+  'Hello ${ name | uppercase }',
+  { name: 'pascal' },
+  { delimiters: ['${', '}'] }
+)
+// → "Hello PASCAL"
+```
+
+* Both delimiters must be non-empty strings
+* `|` cannot be used as a delimiter, since it separates filters (`<|` and `|>` work)
+* With identical delimiters such as `%`, a single `%` in the surrounding text pairs with the next one and swallows the following placeholder: `100% of %name%` stays unchanged
+* A placeholder, including its filter arguments, cannot contain either delimiter
+* With the default delimiters, single braces are not allowed inside a placeholder either
+
+---
+
 ## Selective Removal of Missing Placeholders
 
 By default, unresolved placeholders are kept when `keep=true`.
@@ -71,7 +99,7 @@ interpolate(
 ### Behavior
 
 * `remove` entries act as prefix paths
-* All placeholders **under the given path**are removed if their value is `undefined`
+* All placeholders **under the given path** are removed if their value is `undefined`
 * Existing values are **never removed**
 * `remove` overrides `keep` for the specified paths
 
@@ -111,6 +139,7 @@ interpolate(
     keep?: boolean
     remove?: string[]
     customFilters?: Record<string, FilterFunction>
+    delimiters?: [open: string, close: string]
   }
 ): string
 ```
@@ -256,7 +285,9 @@ interpolate(
   replacements: Record<string, unknown>,
   options?: {
     keep?: boolean,
-    customFilters?: Record<string, FilterFunction>
+    remove?: string[],
+    customFilters?: Record<string, FilterFunction>,
+    delimiters?: [open: string, close: string]
   }
 ): string
 ```
